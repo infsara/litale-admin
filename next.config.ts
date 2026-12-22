@@ -1,17 +1,18 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+  // Désactive cacheComponents (incompatible avec les pages admin dynamiques)
+  cacheComponents: false,
+  
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'krwmffxmmgmqtdmnbwjq.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       },
-    },
+    ],
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig
