@@ -8,22 +8,22 @@ import {
 
 const menuItems = [
   { href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-  { href: '/commandes', label: 'Commandes', icon: ShoppingCart },
-  { href: '/paiements', label: 'Paiements', icon: CreditCard },
-  { href: '/produits', label: 'Produits', icon: Package },
-  { href: '/stock', label: 'Stock & Variantes', icon: Layers },
-  { href: '/expeditions', label: 'Expéditions', icon: Truck },
-  { href: '/clients', label: 'Clients', icon: Users },
-  { href: '/statistiques', label: 'Statistiques', icon: BarChart3 },
-  { href: '/parametres', label: 'Paramètres', icon: Settings },
-  { href: '/securite', label: 'Sécurité & Audit', icon: Shield },
+  { href: '/dashboard/commandes', label: 'Commandes', icon: ShoppingCart },
+  { href: '/dashboard/paiements', label: 'Paiements', icon: CreditCard },
+  { href: '/dashboard/produits', label: 'Produits', icon: Package },
+  { href: '/dashboard/stock', label: 'Stock & Variantes', icon: Layers },
+  { href: '/dashboard/expeditions', label: 'Expéditions', icon: Truck },
+  { href: '/dashboard/clients', label: 'Clients', icon: Users },
+  { href: '/dashboard/statistiques', label: 'Statistiques', icon: BarChart3 },
+  { href: '/dashboard/parametres', label: 'Paramètres', icon: Settings },
+  { href: '/dashboard/securite', label: 'Sécurité & Audit', icon: Shield },
 ]
 
 export default function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="w-64 bg-indigo-950 text-white min-h-screen p-4">
+    <aside className="w-64 bg-indigo-950 text-white min-h-screen p-4 hidden md:block">
       <div className="mb-8">
         <h1 className="text-xl font-bold">LITALE Fashion</h1>
         <p className="text-indigo-300 text-sm">Back-office</p>

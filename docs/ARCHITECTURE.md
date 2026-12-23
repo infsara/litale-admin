@@ -158,3 +158,4 @@ vercel --prod
 Leçon CTO — La documentation = ton assurance vie
 DÉTENTION : Un projet sans documentation = un projet mort dans 6 mois. Toi-même tu oublieras pourquoi tu as choisi service_role au lieu d'une table custom. ARCHITECTURE.md capture les décisions, pas juste le code. C'est ce qui distingue un projet pro d'un projet jetable.
 PRÉVENTION : Règle adoptée → chaque session = 1 commit + 1 mise à jour doc. Le commit sauvegarde le code, la doc sauvegarde le contexte. Les deux sont indissociables.
+
