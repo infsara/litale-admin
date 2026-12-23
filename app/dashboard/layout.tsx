@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Sidebar from '@/components/admin/Sidebar'
 import TopBar from '@/components/admin/TopBar'
+import MobileNav from '@/components/admin/MobileNav'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // 1. Vérifier la session
@@ -22,10 +23,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="flex min-h-screen">
+      {/* Sidebar desktop (masquée sur mobile) */}
       <Sidebar />
+      {/* Navigation mobile (burger + drawer, masquée sur desktop) */}
+      <MobileNav />
+
       <div className="flex-1 flex flex-col">
         <TopBar user={{ email: user.email || 'admin' }} profile={profile} />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6 pt-20 md:pt-6">
           {children}
         </main>
       </div>
