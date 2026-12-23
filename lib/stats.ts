@@ -64,19 +64,19 @@ export async function getEvolutionReelle() {
     .select('created_at, adresse')
     .gte('created_at', debut.toISOString())
 
-  const buckets: Record<string, { Maroc: number; Senegal: number }> = {}
+  const buckets: Record<string, { Maroc: number; Sénégal: number }> = {}
   for (let i = 0; i < 7; i++) {
     const d = new Date(debut)
     d.setDate(debut.getDate() + i)
     const key = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
-    buckets[key] = { Maroc: 0, Senegal: 0 }
+    buckets[key] = { Maroc: 0, Sénégal: 0 }
   }
   for (const c of commandes ?? []) {
     const key = new Date(c.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
     const pays = (c.adresse as any)?.pays
     if (buckets[key]) {
       if (pays === 'MA') buckets[key].Maroc++
-      else if (pays === 'SN') buckets[key].Senegal++
+      else if (pays === 'SN') buckets[key].Sénégal++
     }
   }
   return Object.entries(buckets).map(([jour, v]) => ({ jour, ...v }))
