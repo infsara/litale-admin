@@ -8,6 +8,7 @@ export type Kpis = {
   expeditionsEnCours: number
 }
 
+// ✅ KPI principaux
 export async function getKpis(): Promise<Kpis> {
   const admin = createAdminClient()
   const { data: commandes } = await admin
@@ -25,10 +26,16 @@ export async function getKpis(): Promise<Kpis> {
     .select('id', { count: 'exact', head: true })
     .eq('statut', 'en_preparation')
 
-  return { nbCommandes, caDH, caFCFA: caDH * 60, paiementsAVerifier, expeditionsEnCours: expeditionsEnCours ?? 0 }
+  return {
+    nbCommandes,
+    caDH,
+    caFCFA: Math.round(caDH * 65.5),  // ✅ Taux MAD→XOF (order-utils.ts)
+    paiementsAVerifier,
+    expeditionsEnCours: expeditionsEnCours ?? 0,
+  }
 }
 
-// ✅ RÉEL — répartition par pays depuis adresse->>'pays'
+// ✅ Répartition par pays (depuis adresse->>'pays')
 export async function getRepartitionPays() {
   const admin = createAdminClient()
   const { data: commandes } = await admin.from('commandes').select('adresse')
@@ -45,7 +52,7 @@ export async function getRepartitionPays() {
   ].filter(d => d.value > 0)
 }
 
-// ✅ RÉEL — évolution sur les 7 derniers jours (groupé par jour)
+// ✅ Évolution sur 7 jours (groupée par jour)
 export async function getEvolutionReelle() {
   const admin = createAdminClient()
   const debut = new Date()
@@ -75,32 +82,43 @@ export async function getEvolutionReelle() {
   return Object.entries(buckets).map(([jour, v]) => ({ jour, ...v }))
 }
 
-// ✅ RÉEL — top produits depuis commandes.items (JSONB)
+// ✅ Top produits (depuis commandes.lignes JSONB)
 export async function getTopProduits() {
   const admin = createAdminClient()
-  const { data: commandes } = await admin.from('commandes').select('items')
+  const { data: commandes } = await admin.from('commandes').select('lignes')
   const compte: Record<string, number> = {}
   for (const c of commandes ?? []) {
-    const items = (c as any).items ?? []
-    for (const it of items) {
-      const nom = it.nom ?? it.product_name ?? 'Produit'
-      compte[nom] = (compte[nom] || 0) + (it.quantite ?? it.quantity ?? 1)
+    const lignes = (c as any).lignes ?? []
+    for (const ligne of lignes) {
+      const nom = ligne.produit?.nom ?? 'Produit'
+      const qty = ligne.quantite ?? 1
+      compte[nom] = (compte[nom] || 0) + qty
     }
   }
   return Object.entries(compte)
     .map(([nom, qty]) => ({ nom, qty }))
     .sort((a, b) => b.qty - a.qty)
-    .slice(0, 3)
+    .slice(0, 5)
 }
 
-// ✅ RÉEL — alertes opérationnelles
+// ✅ Alertes opérationnelles
 export async function getAlertes() {
   const admin = createAdminClient()
-  const { data: commandes } = await admin.from('commandes').select('statut_commande, statut_paiement')
-  const aPreparer = (commandes ?? []).filter(c => c.statut_commande === 'en_attente' || c.statut_commande === 'confirmée').length
+ const { data: commandes } = await admin
+  .from('commandes')
+  .select('statut_commande, statut_paiement, statut_livraison')
+
+  // ✅ Statuts sans accents (uniformisés)
+  const paiementsAVerifier = (commandes ?? []).filter(
+    c => c.statut_paiement === 'a_verifier' || c.statut_paiement === 'en_attente'
+  ).length
+
+  const aPreparer = (commandes ?? []).filter(
+    c => c.statut_livraison === 'a_preparer' || c.statut_commande === 'confirmee'
+  ).length
 
   const { data: variantes } = await admin.from('variantes_produit').select('stock')
   const stockFaible = (variantes ?? []).filter(v => Number(v.stock) < 5).length
 
-  return { paiementsAVerifier: (commandes ?? []).filter(c => c.statut_paiement === 'a_verifier' || c.statut_paiement === 'en_attente').length, aPreparer, stockFaible }
+  return { paiementsAVerifier, aPreparer, stockFaible }
 }

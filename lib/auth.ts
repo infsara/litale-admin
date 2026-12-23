@@ -1,16 +1,16 @@
-import { createClient } from '@/lib/supabase/server'      // cookies → getUser
-import { createAdminClient } from '@/lib/supabase/admin'  // bypass RLS → lire profil
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 
 export type RoleAdmin = 'SUPER_ADMIN' | 'GESTIONNAIRE' | 'RESPONSABLE_STOCK' | 'COMPTABLE'
 
 export async function requireAuth(roles?: RoleAdmin[]) {
-  // 1. Qui est connecté ? (via cookies, client anon)
+  // 1. Qui est connecté ? (via cookies)
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  // 2. Quel rôle a-t-il ? (via service_role → PAS de RLS récursive)
+  // 2. Quel rôle a-t-il ? (via service_role → bypass RLS)
   const admin = createAdminClient()
   const { data: profile } = await admin
     .from('admin_profiles')
@@ -19,7 +19,11 @@ export async function requireAuth(roles?: RoleAdmin[]) {
     .single()
 
   if (!profile || !profile.actif) redirect('/login')
-  if (roles && !roles.includes(profile.role)) redirect('/dashboard')
+
+  // 3. Vérification du rôle → /access-denied (pas /dashboard = boucle)
+  if (roles && !roles.includes(profile.role)) {
+    redirect('/access-denied')
+  }
 
   return { user, profile }
 }
