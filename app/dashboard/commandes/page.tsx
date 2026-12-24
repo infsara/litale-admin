@@ -24,5 +24,20 @@ export default async function CommandesPage() {
 
   const list = (commandes ?? []) as any[]
 
-  return <CommandesClient commandes={list} />
+  // URLs signées pour les captures (bucket privé)
+  const commandesAvecUrls = await Promise.all(
+    list.map(async (c) => {
+      if (!c.capture_path) return { ...c, capture_url: null }
+      try {
+        const { data, error } = await admin.storage
+          .from('captures')
+          .createSignedUrl(c.capture_path, 3600)
+        return { ...c, capture_url: data?.signedUrl ?? null }
+      } catch {
+        return { ...c, capture_url: null }
+      }
+    })
+  )
+
+  return <CommandesClient commandes={commandesAvecUrls} />
 }

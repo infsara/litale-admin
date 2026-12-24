@@ -1,52 +1,87 @@
 import { requireAuth } from '@/lib/auth'
-import { getKpis, getRepartitionPays, getEvolutionReelle, getTopProduits, getAlertes } from '@/lib/stats'
+import {
+  getKpis,
+  getAlertes,
+  getRepartitionPays,
+  getEvolutionReelle,
+  getTopProduits,
+} from '@/lib/stats'
 import StatCard from '@/components/admin/StatCard'
-import { LineChartBox, DonutBox } from '@/components/charts/ChartWrapper'
-import { ShoppingCart, Banknote, CreditCard, Truck, AlertTriangle, Package } from 'lucide-react'
+import { LineChart as LineChartBox, DonutChart as DonutBox } from '@/components/charts'
+import { Banknote, Clock, Package, AlertTriangle } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
-  const { profile } = await requireAuth()
-  const [kpis, pays, evolution, top, alertes] = await Promise.all([
-    getKpis(), getRepartitionPays(), getEvolutionReelle(), getTopProduits(), getAlertes(),
+  await requireAuth()
+
+  const [kpis, alertes, pays, evolution, topProduits] = await Promise.all([
+    getKpis(),
+    getAlertes(),
+    getRepartitionPays(),
+    getEvolutionReelle(),
+    getTopProduits(),
   ])
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard titre="Commandes" valeur={String(kpis.nbCommandes)} sous="total" icone={ShoppingCart} couleur="rose" />
-        <StatCard titre="Chiffre d'affaires" valeur={`${kpis.caDH.toLocaleString('fr-FR')} DH`} sous={`≈ ${kpis.caFCFA.toLocaleString('fr-FR')} FCFA`} icone={Banknote} couleur="emerald" />
-        <StatCard titre="Paiements à vérifier" valeur={String(kpis.paiementsAVerifier)} icone={CreditCard} couleur="amber" />
-        <StatCard titre="Expéditions en cours" valeur={String(kpis.expeditionsEnCours)} sous="vers le Sénégal" icone={Truck} couleur="violet" />
+    <div>
+      <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
+      <p className="text-sm text-gray-500 mt-1">Vue d'ensemble de l'activité LITALE Fashion</p>
+
+      {/* KPI principaux */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+        <StatCard
+          titre="CA total"
+          valeur={`${kpis.caDH.toLocaleString('fr-FR')} DH`}
+          sous={`${kpis.caFCFA.toLocaleString('fr-FR')} FCFA`}
+          icone={Banknote}
+          couleur="emerald"
+        />
+        <StatCard
+          titre="À vérifier"
+          valeur={String(alertes.paiementsAVerifier)}
+          sous="Paiements en attente"
+          icone={Clock}
+          couleur={alertes.paiementsAVerifier > 0 ? 'amber' : 'emerald'}
+        />
+        <StatCard
+          titre="À préparer"
+          valeur={String(alertes.aPreparer)}
+          sous="Commandes confirmées"
+          icone={Package}
+          couleur="violet"
+        />
+        <StatCard
+          titre="Stock faible"
+          valeur={String(alertes.stockFaible)}
+          sous="Variantes < 5 unités"
+          icone={AlertTriangle}
+          couleur={alertes.stockFaible > 0 ? 'rose' : 'emerald'}
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <LineChartBox data={evolution} />
+      {/* Graphiques */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
         <DonutBox data={pays} />
+        <LineChartBox data={evolution} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-100 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <AlertTriangle size={18} className="text-amber-500" /> Alertes opérationnelles
-          </h3>
-          <ul className="space-y-2 text-sm">
-            <li className="flex items-center gap-2 text-amber-700"><CreditCard size={16}/> {alertes.paiementsAVerifier} paiements à vérifier</li>
-            <li className="flex items-center gap-2 text-rose-700"><Package size={16}/> {alertes.stockFaible} variantes en stock faible</li>
-            <li className="flex items-center gap-2 text-violet-700"><ShoppingCart size={16}/> {alertes.aPreparer} commandes à préparer</li>
-          </ul>
-        </div>
-        <div className="bg-white rounded-2xl border border-gray-100 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Top produits</h3>
-          {top.length === 0 ? (
-            <p className="text-sm text-gray-400">Pas encore de données produits</p>
+      {/* Top produits */}
+      <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm mt-6">
+        <h2 className="font-semibold text-gray-900 mb-3">Top 5 produits</h2>
+        <div className="space-y-2">
+          {topProduits.length === 0 ? (
+            <p className="text-sm text-gray-500">Aucune vente enregistrée</p>
           ) : (
-            <ul className="space-y-2 text-sm">
-              {top.map((p, i) => (
-                <li key={i} className="flex justify-between"><span>{p.nom}</span><span className="font-semibold">{p.qty}</span></li>
-              ))}
-            </ul>
+            topProduits.map((p, i) => (
+              <div key={p.nom} className="flex items-center justify-between py-1">
+                <span className="text-sm text-gray-700">
+                  <span className="font-mono text-xs text-gray-400 mr-2">#{i + 1}</span>
+                  {p.nom}
+                </span>
+                <span className="text-sm font-semibold text-gray-900">{p.qty} vendus</span>
+              </div>
+            ))
           )}
         </div>
       </div>

@@ -13,7 +13,7 @@ export default function SalesLineChart({ data }: { data: any[] }) {
           <Tooltip />
           <Legend />
           <Line type="monotone" dataKey="Maroc" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} />
-          <Line type="monotone" dataKey="Senegal" stroke="#ec4899" strokeWidth={2} dot={{ r: 4 }} />
+          <Line type="monotone" dataKey="Sénégal" stroke="#ec4899" strokeWidth={2} dot={{ r: 4 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -13,6 +13,7 @@ type Commande = {
   moyen_paiement: string
   mode_livraison: string
   capture_path: string | null
+  capture_url: string | null
   created_at: string
   adresse: any
   lignes: any[]

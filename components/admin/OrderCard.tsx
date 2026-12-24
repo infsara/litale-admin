@@ -3,6 +3,18 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, XCircle, Truck, Loader2, Camera } from 'lucide-react'
 
+type Adresse = {
+  pays?: string
+  ville?: string
+  nom_complet?: string
+  telephone?: string
+}
+
+type Ligne = {
+  quantite?: number
+  variante_id?: string
+}
+
 type Props = {
   commande: {
     numero: string
@@ -14,9 +26,10 @@ type Props = {
     moyen_paiement: string
     mode_livraison: string
     capture_path: string | null
+    capture_url: string | null   // URL signée (1h) injectée côté serveur
     created_at: string
-    adresse: any
-    lignes: any[]
+    adresse: Adresse
+    lignes: Ligne[]
   }
 }
 
@@ -65,7 +78,7 @@ export default function OrderCard({ commande: c }: Props) {
       })
       const data = await res.json()
       if (!res.ok) {
-        alert(`Erreur : ${data.error || 'Échec de l\'action'}`)
+        alert(`Erreur : ${data.error || "Échec de l'action"}`)
         return
       }
       setRejetMode(false)
@@ -84,7 +97,7 @@ export default function OrderCard({ commande: c }: Props) {
         <div>
           <p className="font-mono text-sm font-semibold text-gray-900">{c.numero}</p>
           <p className="text-xs text-gray-500 mt-0.5">
-            {DRAPEAU[c.adresse?.pays] || '🏳️'} {c.adresse?.ville || '—'} · {date}
+            {DRAPEAU[c.adresse?.pays ?? ''] || '🏳️'} {c.adresse?.ville || '—'} · {date}
           </p>
         </div>
         <div className="text-right">
@@ -112,14 +125,17 @@ export default function OrderCard({ commande: c }: Props) {
         </span>
       </div>
 
-      {c.capture_path && (
+      {/* Preuve de paiement — URL signée (bucket privé), nouvel onglet sécurisé */}
+      {c.capture_url && (
         <a
-          href={c.capture_path}
+          href={c.capture_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:underline"
+          aria-label="Voir la preuve de paiement"
+          className="mt-3 inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-800 hover:underline"
         >
-          <Camera size={14} /> Voir la preuve de paiement
+          <Camera size={14} />
+          Voir la preuve de paiement
         </a>
       )}
 

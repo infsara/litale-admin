@@ -11,12 +11,14 @@ export type Kpis = {
 // ✅ KPI principaux
 export async function getKpis(): Promise<Kpis> {
   const admin = createAdminClient()
-  const { data: commandes } = await admin
-    .from('commandes')
-    .select('total, statut_paiement')
+const { data: commandes } = await admin
+  .from('commandes')
+  .select('total, statut_paiement')
 
-  const nbCommandes = commandes?.length ?? 0
-  const caDH = (commandes ?? []).reduce((s, c) => s + (Number(c.total) || 0), 0)
+const nbCommandes = commandes?.length ?? 0
+const caDH = (commandes ?? [])
+  .filter(c => c.statut_paiement === 'confirme')
+  .reduce((s, c) => s + (Number(c.total) || 0), 0)
   const paiementsAVerifier = (commandes ?? []).filter(
     c => c.statut_paiement === 'en_attente' || c.statut_paiement === 'a_verifier'
   ).length
