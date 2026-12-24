@@ -55,12 +55,19 @@ export async function POST(request: NextRequest) {
       update.statut_livraison = 'expediee'
     }
 
-    const { error: updateError } = await admin
-      .from('commandes')
-      .update(update)
-      .eq('numero', commandeId)
-    if (updateError)
-      return NextResponse.json({ error: 'Erreur de mise à jour' }, { status: 500 })
+    // Définir l'admin courant pour le trigger historique
+   // Définir l'admin courant pour le trigger historique
+// Contexte + mutation dans la MÊME transaction (le trigger voit l'admin)
+const { error: updateError } = await admin.rpc('fn_update_commande', {
+  p_numero: commandeId,
+  p_admin:  profile.nom || user.email || 'admin',
+  p_data:   update,
+})
+
+if (updateError) {
+  console.error('[UPDATE FAIL]', updateError.message)
+  return NextResponse.json({ error: updateError.message }, { status: 500 })
+}
 
     if (action === 'rejete') {
       for (const ligne of commande.lignes ?? []) {
