@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  // Désactive cacheComponents (incompatible avec les pages admin dynamiques)
   cacheComponents: false,
-  
+
+  allowedDevOrigins: ['192.168.11.101'],
+
   images: {
     remotePatterns: [
       {
