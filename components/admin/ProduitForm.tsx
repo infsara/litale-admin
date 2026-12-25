@@ -20,7 +20,7 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
   const router = useRouter()
   const edition = !!produit?.id
   const [loading, setLoading] = useState(false)
-    const [f, setF] = useState({
+  const [f, setF] = useState({
     nom: produit?.nom ?? '',
     slug: produit?.slug ?? '',
     categorie: produit?.categorie ?? '',
@@ -43,7 +43,7 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
     }
     setLoading(true)
     try {
-            const body = {
+      const body = {
         nom: f.nom,
         slug: f.slug || slugify(f.nom),
         categorie: f.categorie,
@@ -61,8 +61,6 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
       })
       const data = await res.json()
       if (!res.ok) { alert(`Erreur : ${data.error}`); return }
-
-
 
       router.push('/dashboard/produits')
       router.refresh()
@@ -89,7 +87,6 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
           <input className={inp} value={f.slug} onChange={e => setF({ ...f, slug: e.target.value })} />
         </div>
         <div>
-                <div>
           <label className={lbl}>Catégorie *</label>
           <input className={inp} value={f.categorie} onChange={e => setF({ ...f, categorie: e.target.value })} />
         </div>
@@ -118,35 +115,35 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
           <textarea rows={3} className={inp} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} />
         </div>
         <div className="sm:col-span-2">
-  <label className={lbl}>Photo du produit</label>
-  <input
-    type="file"
-    accept="image/*"
-    onChange={async (e) => {
-      const file = e.target.files?.[0]
-      if (!file) return
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/admin/upload-produit', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        alert(`Erreur upload : ${data.error}`)
-        return
-      }
-      setF({ ...f, photos: data.url })
-    }}
-    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-  />
-  {f.photos && (
-    <div className="mt-2">
-      <img src={f.photos} alt="Aperçu" className="w-32 h-32 object-cover rounded-lg border border-gray-200" />
-      <p className="text-xs text-gray-500 mt-1">Image uploadée ✅</p>
-    </div>
-  )}
-</div>
+          <label className={lbl}>Photo du produit</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              const formData = new FormData()
+              formData.append('file', file)
+              const res = await fetch('/api/admin/upload-produit', {
+                method: 'POST',
+                body: formData,
+              })
+              const data = await res.json()
+              if (!res.ok) {
+                alert(`Erreur upload : ${data.error}`)
+                return
+              }
+              setF({ ...f, photos: data.url })
+            }}
+            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          {f.photos && (
+            <div className="mt-2">
+              <img src={f.photos} alt="Aperçu" className="w-32 h-32 object-cover rounded-lg border border-gray-200" />
+              <p className="text-xs text-gray-500 mt-1">Image uploadée ✅</p>
+            </div>
+          )}
+        </div>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={f.est_disponible} onChange={e => setF({ ...f, est_disponible: e.target.checked })} />
           Disponible
