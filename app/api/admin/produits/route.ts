@@ -5,10 +5,9 @@ import { createAdminClient } from '@/lib/supabase/admin'
 const ROLES_AUTORISES = ['SUPER_ADMIN', 'GESTIONNAIRE']
 // 🔒 Whitelist : seuls ces champs sont modifiables via PATCH/POST
 const CHAMPS_AUTORISES = [
-  'nom', 'slug', 'categorie', 'prix_ma', 'prix_sn',
+  'nom', 'slug', 'categorie', 'genre', 'prix_ma', 'prix_sn',
   'description', 'photos', 'est_disponible', 'depart_prochain',
 ]
-
 async function guard() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -38,6 +37,12 @@ function sanitize(body: any): Record<string, any> {
     if (cat.length < 2 || cat.length > 60)
       throw new Error('categorie invalide (2-60 caractères)')
     out.categorie = cat
+  }
+  if (body.genre != null) {
+    const genre = String(body.genre).trim().toLowerCase()
+    if (!['femme', 'homme', 'mixte'].includes(genre))
+      throw new Error('genre invalide (femme/homme/mixte)')
+    out.genre = genre
   }
   if (body.prix_ma != null) {
     const p = Number(body.prix_ma)

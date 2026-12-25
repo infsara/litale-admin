@@ -8,6 +8,7 @@ type Produit = {
   nom: string
   slug: string
   categorie: string
+  genre?: 'femme' | 'homme' | 'mixte'
   prix_ma: number
   prix_sn: number
   description?: string
@@ -19,14 +20,15 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
   const router = useRouter()
   const edition = !!produit?.id
   const [loading, setLoading] = useState(false)
-  const [f, setF] = useState({
+    const [f, setF] = useState({
     nom: produit?.nom ?? '',
     slug: produit?.slug ?? '',
     categorie: produit?.categorie ?? '',
+    genre: produit?.genre ?? 'femme',
     prix_ma: produit?.prix_ma ?? 0,
     prix_sn: produit?.prix_sn ?? 0,
     description: produit?.description ?? '',
-      photos: produit?.photos?.[0] ?? '',
+    photos: produit?.photos?.[0] ?? '',
     est_disponible: produit?.est_disponible ?? true,
   })
 
@@ -41,14 +43,15 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
     }
     setLoading(true)
     try {
-      const body = {
+            const body = {
         nom: f.nom,
         slug: f.slug || slugify(f.nom),
         categorie: f.categorie,
+        genre: f.genre,
         prix_ma: Number(f.prix_ma),
         prix_sn: Number(f.prix_sn),
         description: f.description || null,
-                photos: f.photos ? [f.photos] : [],
+        photos: f.photos ? [f.photos] : [],
         est_disponible: f.est_disponible,
       }
       const res = await fetch('/api/admin/produits', {
@@ -86,8 +89,21 @@ export default function ProduitForm({ produit }: { produit?: Produit }) {
           <input className={inp} value={f.slug} onChange={e => setF({ ...f, slug: e.target.value })} />
         </div>
         <div>
+                <div>
           <label className={lbl}>Catégorie *</label>
           <input className={inp} value={f.categorie} onChange={e => setF({ ...f, categorie: e.target.value })} />
+        </div>
+        <div>
+          <label className={lbl}>Genre *</label>
+          <select
+            className={inp}
+            value={f.genre}
+            onChange={e => setF({ ...f, genre: e.target.value as 'femme' | 'homme' | 'mixte' })}
+          >
+            <option value="femme">Femme</option>
+            <option value="homme">Homme</option>
+            <option value="mixte">Mixte</option>
+          </select>
         </div>
         <div>
           <label className={lbl}>Prix Maroc (DH) *</label>
