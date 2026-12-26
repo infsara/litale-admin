@@ -5,9 +5,10 @@ import { createAdminClient } from '@/lib/supabase/admin'
 const ROLES_AUTORISES = ['SUPER_ADMIN', 'GESTIONNAIRE']
 // 🔒 Whitelist : seuls ces champs sont modifiables via PATCH/POST
 const CHAMPS_AUTORISES = [
-  'nom', 'slug', 'categorie', 'genre', 'prix_ma', 'prix_sn',
+  'nom', 'slug', 'categorie', 'sous_categorie', 'genre', 'prix_ma', 'prix_sn',
   'description', 'photos', 'est_disponible', 'depart_prochain',
 ]
+
 async function guard() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -38,10 +39,17 @@ function sanitize(body: any): Record<string, any> {
       throw new Error('categorie invalide (2-60 caractères)')
     out.categorie = cat
   }
-  if (body.genre != null) {
+
+  if (body.sous_categorie != null) {
+    const sc = body.sous_categorie === null ? null : String(body.sous_categorie).trim().toLowerCase()
+    if (sc !== null && (sc.length < 2 || sc.length > 60))
+      throw new Error('sous_categorie invalide (2-60 caractères)')
+    out.sous_categorie = sc
+  }
+    if (body.genre != null) {
     const genre = String(body.genre).trim().toLowerCase()
-    if (!['femme', 'homme', 'mixte'].includes(genre))
-      throw new Error('genre invalide (femme/homme/mixte)')
+    if (!['femme', 'homme', 'unisexe'].includes(genre))
+      throw new Error('genre invalide (femme/homme/unisexe)')
     out.genre = genre
   }
   if (body.prix_ma != null) {
@@ -59,12 +67,18 @@ function sanitize(body: any): Record<string, any> {
   if (body.description != null) {
     out.description = String(body.description).slice(0, 2000) // 🔒 anti-DoS
   }
-  if (body.photos != null) {
+    if (body.photos != null) {
     if (!Array.isArray(body.photos))
       throw new Error('photos doit être un tableau')
     out.photos = body.photos
-      .filter((x: any) => typeof x === 'string' && x.startsWith('http'))
-      .slice(0, 10) // 🔒 max 10 images
+      .filter((x: any) =>
+        typeof x === 'string' &&
+        x.length > 10 &&                    // 🔒 URL trop courte = invalide
+        x.length < 500 &&                   // 🔒 anti DoS
+        !x.includes('..') &&                // 🔒 anti path-traversal
+        (x.startsWith('http') || x.startsWith('/')) // ✅ http OU relatif
+      )
+      .slice(0, 10)
   }
   if (body.est_disponible != null) {
     out.est_disponible = Boolean(body.est_disponible)
@@ -97,7 +111,7 @@ export async function POST(request: NextRequest) {
   const g = await guard()
   if (g.error) return g.error
   try {
-    const body = await request.json()
+            const body = await request.json()
     const clean = sanitize(body)
 
     if (!clean.nom || !clean.categorie || clean.prix_ma == null || clean.prix_sn == null)
